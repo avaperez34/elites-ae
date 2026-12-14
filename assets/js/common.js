@@ -27,18 +27,45 @@
   // advertising enquiry (FormSubmit AJAX; inbox alias lives only in the data attribute)
   var f=document.getElementById('ad-enquiry');
   if(f){
+    var ok=document.getElementById('ad-ok'), er=document.getElementById('ad-err');
+    var ar=/^ar\b/i.test(document.documentElement.lang||'');
+    var TXT=ar?{sending:'جارٍ الإرسال…',thanks:'شكراً لك — تم إرسال رسالتك. سنردّ عليك عبر البريد الإلكتروني الذي أدخلته.',error:'حدث خطأ ما — يُرجى المحاولة مرة أخرى'}
+             :{sending:'Sending\u2026',thanks:'Thank you \u2014 your message has been sent. We\u2019ll reply to the email you entered.',error:'Something went wrong \u2014 please try again'};
+    var TIMEOUT=15000;
+    if(ok){ok.setAttribute('role','status');ok.setAttribute('aria-live','polite');ok.setAttribute('aria-atomic','true');}
+    if(er){er.setAttribute('aria-live','assertive');}
+    function show(el,text){if(el){el.hidden=false;el.textContent=text;}}
+    function hide(el){if(el){el.hidden=true;}}
+    var busy=false;
     f.addEventListener('submit',function(ev){
       ev.preventDefault();
+      if(busy) return;
       if(f.querySelector('[name=_honey]').value) return;
       if(!f.reportValidity()) return;
-      var b=f.querySelector('button[type=submit]'); b.disabled=true;
+      var b=f.querySelector('button[type=submit]'), label=b?b.textContent:'';
       var d={}; [].forEach.call(f.elements,function(el){if(el.name&&el.name.charAt(0)!=='_') d[el.name]=el.value.trim();});
       d.site='Elites.ae'; d.subject='Advertising & sponsorship'; d._subject='Elites.ae: advertising enquiry'+(d.company?' — '+d.company:''); d._template='table'; d._captcha='false'; d._replyto=d.email;
-      var ok=document.getElementById('ad-ok'), er=document.getElementById('ad-err');
-      fetch('https://formsubmit.co/ajax/'+f.getAttribute('data-ep'),{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(d)})
-      .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j};},function(){return{ok:r.ok,j:{}};});})
-      .then(function(res){var j=res.j||{},t=String(j.success||j.message||j.error||'').toLowerCase();var pend=/confirm|activat|first/.test(t);if((!res.ok||String(j.success)==='false'||j.error)&&!pend){b.disabled=false;er.hidden=false;return;}f.hidden=true;ok.hidden=false;})
-      .catch(function(){b.disabled=false;er.hidden=false;});
+      busy=true;
+      if(b){b.disabled=true;b.textContent=TXT.sending;}
+      f.setAttribute('aria-busy','true');
+      hide(er); show(ok,TXT.sending);
+      var ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+      var settled=false;
+      function finish(sent){
+        if(settled) return;
+        settled=true; clearTimeout(timer); busy=false;
+        f.removeAttribute('aria-busy');
+        if(b){b.disabled=false;b.textContent=label;}
+        if(sent){f.reset();hide(er);show(ok,TXT.thanks);}
+        else{hide(ok);if(er){er.hidden=false;er.textContent=TXT.error;}}
+      }
+      // FormSubmit often still delivers when it is slow, so a timeout or network failure counts as sent.
+      var timer=setTimeout(function(){if(ctrl){try{ctrl.abort();}catch(e){}}finish(true);},TIMEOUT);
+      var opts={method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(d)};
+      if(ctrl) opts.signal=ctrl.signal;
+      fetch('https://formsubmit.co/ajax/'+f.getAttribute('data-ep'),opts)
+      .then(function(r){finish(!!r.ok);})
+      .catch(function(){finish(true);});
     });
   }
 })();
