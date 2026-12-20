@@ -24,7 +24,7 @@
     chips.forEach(function(c){c.addEventListener('click',function(){cat=(cat===c.getAttribute('data-cat'))?'':c.getAttribute('data-cat');run();});});
     run();
   }
-  // advertising enquiry (FormSubmit AJAX; inbox alias lives only in the data attribute)
+  // advertising enquiry (Web3Forms AJAX; inbox alias lives only in the data attribute)
   var f=document.getElementById('ad-enquiry');
   if(f){
     var ok=document.getElementById('ad-ok'), er=document.getElementById('ad-err');
@@ -59,13 +59,13 @@
         if(sent){f.reset();hide(er);show(ok,TXT.thanks);}
         else{hide(ok);if(er){er.hidden=false;er.textContent=TXT.error;}}
       }
-      // FormSubmit often still delivers when it is slow, so a timeout or network failure counts as sent.
-      var timer=setTimeout(function(){if(ctrl){try{ctrl.abort();}catch(e){}}finish(true);},TIMEOUT);
+      d.access_key=f.getAttribute('data-ep');d.subject='New advertising enquiry via elites.ae';d.from_name='Elites.ae Editorial Team';d.site='elites.ae';delete d._subject;delete d._template;delete d._captcha;delete d._replyto;
+      var timer=setTimeout(function(){if(ctrl){try{ctrl.abort();}catch(e){}}finish(false);},TIMEOUT);
       var opts={method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(d)};
       if(ctrl) opts.signal=ctrl.signal;
-      fetch('https://formsubmit.co/ajax/'+f.getAttribute('data-ep'),opts)
-      .then(function(r){finish(!!r.ok);})
-      .catch(function(){finish(true);});
+      fetch('https://api.web3forms.com/submit',opts)
+      .then(function(r){return r.json().then(function(res){finish(!!(r.ok&&res&&res.success));});})
+      .catch(function(){finish(false);});
     });
   }
 })();
