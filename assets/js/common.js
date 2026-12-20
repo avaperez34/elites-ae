@@ -40,7 +40,7 @@
     f.addEventListener('submit',function(ev){
       ev.preventDefault();
       if(busy) return;
-      if(f.querySelector('[name=_honey]').value) return;
+      if(f.querySelector('[name=botcheck]').checked) return;
       if(!f.reportValidity()) return;
       var b=f.querySelector('button[type=submit]'), label=b?b.textContent:'';
       var d={}; [].forEach.call(f.elements,function(el){if(el.name&&el.name.charAt(0)!=='_') d[el.name]=el.value.trim();});
