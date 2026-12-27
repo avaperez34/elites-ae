@@ -277,7 +277,7 @@
       "where": "Dubai (DIFC)",
       "cat": "Wealth management & family offices",
       "slug": "wealth-management",
-      "note": "DIFC initiative supporting family businesses and single- and multi-family offices in the centre.",
+      "note": "DIFC initiative supporting family businesses and single- and multi-family offices in the centre. Official authority, not a provider.",
       "url": "https://www.difc.com/ecosystem/difc-family-wealth-centre",
       "official": true
     },
@@ -286,7 +286,7 @@
       "where": "Abu Dhabi",
       "cat": "Wealth management & family offices",
       "slug": "wealth-management",
-      "note": "Abu Dhabi's international financial centre on Al Maryah and Al Reem islands; its FSRA regulates financial services in the centre.",
+      "note": "Abu Dhabi's international financial centre on Al Maryah and Al Reem islands; its FSRA regulates financial services in the centre. Official authority, not a provider.",
       "url": "https://www.adgm.com/",
       "official": true
     },
@@ -817,7 +817,7 @@
       "where": "Federal",
       "cat": "Golden visa & residency",
       "slug": "golden-visa-residency",
-      "note": "The UAE Government's official guide to Golden Visa categories and requirements. Official source, not a provider.",
+      "note": "The UAE Government's official guide to Golden Visa categories and requirements. Official authority, not a provider.",
       "url": "https://u.ae/en/information-and-services/visa-and-emirates-id/Types-of-visas/golden-visa",
       "official": true
     }
