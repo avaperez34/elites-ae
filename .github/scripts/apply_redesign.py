@@ -2180,6 +2180,9 @@ def main():
             _L = _TRUST_LABELS.get(_lc, _TRUST_LABELS["en"])
             _primary = _v["official_gov"] + _v["official_site"]
             _pct = f'{_v["pct_official_or_primary"]:g}% {_L[1]} ({_primary} / {_v["records"]})'
+            if float(_v["pct_official_or_primary"]) >= 100:
+                # Avoid blanket claims that every source is official or primary.
+                _pct = {'en': 'Sources: listed for each record, with check dates', 'ar': 'المصادر: مذكورة لكل سجل، مع تواريخ التحقق', 'fr': 'Sources : indiquées pour chaque fiche, avec les dates de vérification', 'tr': 'Kaynaklar: her kayıt için listelenmiştir, kontrol tarihleriyle birlikte', 'ckb': 'سەرچاوەکان: بۆ هەر تۆمارێک هاتوون، لەگەڵ بەرواری پشکنین'}.get(_lc, 'Sources: listed for each record, with check dates')
             if _v["pct_checked_90d"] is None:
                 _fresh = _L[4]
             else:
